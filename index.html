@@ -20,7 +20,8 @@ button:focus-visible,.pick:focus-visible{outline:3px solid var(--brass);outline-
 </head>
 <body class="lobby">
 <style>
-#scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;z-index:0}
+#top,#side,#bar,#hand,#notes{z-index:5}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:none;flex-wrap:wrap}
 #top>*{pointer-events:auto}
@@ -90,7 +91,7 @@ button:focus-visible,.pick:focus-visible{outline:3px solid var(--brass);outline-
 <style>
 #hand{position:fixed;left:12px;bottom:12px;display:flex;align-items:flex-end;padding-left:4px}
 #hand .lbl{position:absolute;top:-22px;left:4px;font:600 13px Oswald,sans-serif;letter-spacing:.5px;color:var(--paper);text-shadow:0 1px 4px #000}
-#hand button{width:78px;aspect-ratio:4/5;border:0;padding:0;margin-left:-26px;border-radius:9px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.5);transition:transform .15s;background:#000}
+#hand button{width:72px;aspect-ratio:4/5;border:0;padding:0;margin-left:-42px;border-radius:9px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.5);transition:transform .15s;background:#000}
 #hand button:first-of-type{margin-left:0}
 #hand button:hover,#hand button:focus-visible{transform:translateY(-14px) scale(1.06);z-index:2;position:relative}
 #hand img{width:100%;height:100%;object-fit:cover;display:block}
@@ -474,7 +475,8 @@ function fx(ev){broadcast({t:'fx',ev});return play(ev)}
 function buildState(){return{players:G.players.map(p=>({sid:p.sid,name:p.name,pseudo:p.pseudo,bot:p.kind==='bot',out:p.out,n:p.hand.length,summoned:p.summoned})),turn:G.turn,turnNo:G.turnNo,phase:G.phase,pawns:G.pawns,weapons:G.weapons,suggested:G.suggested,over:G.over,winner:G.winner,last:G.last,envelope:G.over?G.envelope:null,
  reach:G.phase==='move'&&G.res?[...G.res].filter(([k,v])=>v.d>0).map(([k])=>k):[]}}
 function sync(){const s=JSON.parse(JSON.stringify(buildState()));broadcast({t:'state',s});applyState(s)}
-function applyState(s){V=s;
+function applyState(s){const newTurn=!V||V.turnNo!==s.turnNo;V=s;
+ if(newTurn){const c=s.players[s.turn];if(c){const m=PAWN[c.sid];faceDir=[-m.position.x||-.01,-m.position.z||-.01]}}
  for(const sid in s.pawns){const m=PAWN[sid];if(BUSY[sid]||tweens.some(t=>t.obj===m))continue;const P=s.pawns[sid],[x,z]=nodeWorld(sid,P.room?'R:'+P.room:P.x+','+P.y);m.position.set(x,0,z)}
  for(const w in s.weapons){const m=WTOK[w];if(tweens.some(t=>t.obj===m))continue;const[x,z]=weaponWorld(w,s.weapons[w]);m.position.set(x,0,z)}
  const c=vCur(),mine=c&&c.sid===NET.mySid&&!s.over;
